@@ -75,8 +75,8 @@ class ExploreResultsTests(PhaseTestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(response.url.startswith(reverse('login')))
 
-    def test_a_page_past_the_end_is_not_found(self):
-        self.assertEqual(self.client.get(reverse('explore_results'), {'page': '99'}).status_code, 404)
+    def test_a_page_past_the_end_falls_back(self):
+        self.assertEqual(self.client.get(reverse('explore_results'), {'page': '99'}).status_code, 200)
 
     def test_explore_page_marks_the_parts_that_update(self):
         response = self.client.get(reverse('event_list'))

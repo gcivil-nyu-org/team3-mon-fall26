@@ -2050,3 +2050,27 @@ a:focus-visible {
 .profile-fieldset:disabled .field-help {
   display: none;
 }
+
+/* Keep user-entered event text inside detail columns and reusable park/event cards. */
+.event-card-title,
+.event-meta-item,
+.event-description,
+.discover-name,
+.discover-meta > *,
+.event-badges > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.event-badges > * {
+  max-width: 100%;
+}
+
+.discover-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.discover-meta {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

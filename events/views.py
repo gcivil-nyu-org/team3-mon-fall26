@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import normalize_newlines
 from django.views.decorators.http import require_GET, require_POST
 from django.views.generic import CreateView, DetailView, ListView, UpdateView, View
 
@@ -148,6 +149,15 @@ class EventListView(ListView):
         self.filter_form, self.filters = parse_filters(params)
         redirect = personal_scope_redirect(request, self.filters)
         return redirect or super().dispatch(request, *args, **kwargs)
+
+    def paginate_queryset(self, queryset, page_size):
+        # A remembered page can disappear as games end or RSVPs change (#171).
+        paginator = self.get_paginator(queryset, page_size, allow_empty_first_page=True)
+        requested = self.request.GET.get(self.page_kwarg, 1)
+        if requested == 'last':
+            requested = paginator.num_pages
+        page = paginator.get_page(requested)
+        return paginator, page, page.object_list, page.has_other_pages()
 
     def get_queryset(self):
         if self.filters['tab'] == 'parks':
@@ -711,7 +721,7 @@ def post_event_message(request, pk):
                 return JsonResponse({'error': error}, status=409)
             messages.error(request, error, extra_tags=DISCUSSION_TAG)
         else:
-            body = request.POST.get('body', '').strip()
+            body = normalize_newlines(request.POST.get('body', '')).strip()
             if not body:
                 error = 'Message cannot be blank.'
                 if wants_json:
@@ -782,7 +792,7 @@ def edit_event_message(request, pk, message_pk):
         return redirect_to_login(event_url)
 
     event, message = get_editable_message(request, pk, message_pk)
-    body = request.POST.get('body', '').strip()
+    body = normalize_newlines(request.POST.get('body', '')).strip()
     if not body:
         error = 'Message cannot be blank.'
         if wants_json:
