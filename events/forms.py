@@ -27,10 +27,11 @@ class EventCreateForm(forms.ModelForm):
         label='Participant limit (optional)',
         # US-3.3 (#24): the limit counts everyone playing, including the host when they play (US-3.10).
         help_text="Total players, including you if you're playing. Leave blank for unlimited.",
-        widget=forms.NumberInput(
+        widget=forms.TextInput(
             attrs={
                 'placeholder': 'Unlimited',
                 'data-capacity-input': 'true',
+                'inputmode': 'numeric',
                 'data-capacity-max': MAX_CAPACITY,
             }
         ),
@@ -122,6 +123,8 @@ class EventCreateForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
+        if cleaned_data.get('host_is_playing') and cleaned_data.get('capacity') == 1:
+            self.add_error('capacity', 'Allow at least 2 players when you are playing, or leave blank for unlimited.')
         event_date = cleaned_data.get('date')
         event_time = cleaned_data.get('time')
         if event_date and event_time:
