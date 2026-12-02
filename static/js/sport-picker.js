@@ -2,15 +2,17 @@
   const sportList = document.getElementById('profile-sport-list');
   const dropdown = document.getElementById('profile-sport-dropdown');
   const summary = document.getElementById('profile-sport-summary');
+  const summaryText = document.getElementById('profile-sport-summary-text');
   const customInput = document.getElementById('id_custom_sport');
   const addButton = document.getElementById('add-custom-sport');
 
-  if (!sportList || !dropdown || !summary || !customInput || !addButton) return;
+  if (!sportList || !dropdown || !summary || !summaryText || !customInput || !addButton) return;
 
   const updateSummary = () => {
     const selectedSports = [...sportList.querySelectorAll('input[name="favorite_sports"]:checked')]
       .map((input) => input.value);
-    summary.textContent = selectedSports.length ? selectedSports.join(', ') : 'Choose sports';
+    // The text sits in its own span so the dropdown arrow stays put and long lists end in "…".
+    summaryText.textContent = selectedSports.length ? selectedSports.join(', ') : 'Choose sports';
     summary.title = selectedSports.join(', ');
   };
 
@@ -58,6 +60,8 @@
     }
 
     customInput.value = '';
+    // Setting value doesn't fire "input", so tell char-count.js the box is empty again.
+    customInput.dispatchEvent(new Event('input', {bubbles: true}));
     customInput.focus();
     updateSummary();
   };

@@ -661,6 +661,8 @@ a:focus-visible {
 
 .profile-sport-dropdown {
   position: relative;
+  /* Lets the one-line summary shrink to the column instead of setting its width (#163). */
+  min-width: 0;
 }
 
 .profile-sport-dropdown > summary {
@@ -678,6 +680,12 @@ a:focus-visible {
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
   cursor: pointer;
   list-style: none;
+}
+
+/* The selected sports stay on one line and end in "…" instead of widening the form (#163). */
+.profile-sport-summary-text {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -740,11 +748,17 @@ a:focus-visible {
   accent-color: var(--green-700);
 }
 
-.profile-sport-add {
+/* Text box and Add sport button on one row; the character count goes under the row (#163). */
+.profile-sport-add-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
+  align-items: center;
   gap: 8px;
+}
+
+/* .auth-form .btn adds space above buttons, which would push this one below the text box. */
+.auth-form .profile-sport-add-row > .btn {
+  margin-top: 0;
 }
 
 .auth-switch {
@@ -962,6 +976,16 @@ a:focus-visible {
   margin: 0;
 }
 
+/* "12 / 500" under text fields that have a limit (char-count.js, #163). */
+.field-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.field-count--full {
+  color: var(--danger);
+}
+
 /* Event creation & detail cards */
 
 .event-card {
@@ -1058,6 +1082,9 @@ a:focus-visible {
   color: var(--green-900);
   background: var(--green-50);
   border-radius: 999px;
+  /* A long custom sport name wraps inside its pill (#163). */
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .event-meta {
@@ -1889,6 +1916,8 @@ a:focus-visible {
 .profile-bio {
   margin: 0;
   color: var(--ink-2);
+  /* Long links or words with no spaces wrap instead of widening the page (#162). */
+  overflow-wrap: anywhere;
 }
 
 .profile-tags {
@@ -1986,6 +2015,8 @@ a:focus-visible {
 
 .profile-settings-fields {
   display: grid;
+  /* minmax(0, ...) keeps long content from widening the column past the section (#163). */
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   min-width: 0;
 }
