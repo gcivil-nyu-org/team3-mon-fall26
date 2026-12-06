@@ -747,6 +747,45 @@ a:focus-visible {
   gap: 8px;
 }
 
+/* "Skill level by sport": one row per selected sport, name on the left and its level on the right. */
+.profile-sport-skills .field-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.profile-sport-skill-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-sport-skill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 220px);
+  align-items: center;
+  gap: 12px;
+}
+
+.field .profile-sport-skill-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+.profile-sport-skill .input-wrap select {
+  height: 40px;
+}
+
+@media (max-width: 480px) {
+  .profile-sport-skill {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
 .auth-switch {
   margin: 28px 0 0;
   text-align: center;
@@ -1231,6 +1270,12 @@ a:focus-visible {
   color: #fff;
   background: var(--green-900);
   border-radius: 999px;
+}
+
+/* "· Competitive" after a sport on the profile; the badge is a flex box, so spacing comes from here. */
+.profile-tag-level {
+  margin-left: 4px;
+  font-weight: 400;
 }
 
 .event-roster-skill {

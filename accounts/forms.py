@@ -159,6 +159,9 @@ class ProfileSetupForm(forms.ModelForm):
             'home_borough': 'Home borough',
             'skill_level': 'Overall skill level',
         }
+        help_texts = {
+            'skill_level': 'Used for any sport you haven\'t given its own level.',
+        }
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -192,6 +195,34 @@ class ProfileSetupForm(forms.ModelForm):
             choices.extend(sport for sport in self.instance.favorite_sports if sport not in choices)
         choices.extend(sport for sport in submitted_sports if sport not in choices)
         self.fields['favorite_sports'].choices = [(sport, sport) for sport in choices]
+        self.sport_skill_rows = self.build_sport_skill_rows()
+
+    # Per-sport levels arrive as pairs of lists: SPORT_SKILL_NAME[i] is the sport, SPORT_SKILL_LEVEL[i]
+    # its level. Names are free text (custom sports), so they travel as values, not field names.
+    SPORT_SKILL_NAME = 'sport_skill_name'
+    SPORT_SKILL_LEVEL = 'sport_skill_level'
+
+    def submitted_sport_levels(self):
+        names = self.data.getlist(self.add_prefix(self.SPORT_SKILL_NAME))
+        levels = self.data.getlist(self.add_prefix(self.SPORT_SKILL_LEVEL))
+        return {name.strip().casefold(): level for name, level in zip(names, levels)}
+
+    def build_sport_skill_rows(self):
+        """One row per selected sport for the "Skill level by sport" list, re-showing what was submitted."""
+        if self.is_bound:
+            levels = self.submitted_sport_levels()
+            sports = [sport for sport, _ in self.fields['favorite_sports'].choices]
+            chosen = {sport.casefold() for sport in self.data.getlist(self.add_prefix('favorite_sports'))}
+            sports = [sport for sport in sports if sport.casefold() in chosen]
+        else:
+            saved = self.instance.sport_skill_levels or {}
+            levels = {name.casefold(): level for name, level in saved.items()}
+            sports = list(self.initial.get('favorite_sports') or self.instance.favorite_sports or [])
+        return [{'sport': sport, 'level': levels.get(sport.casefold(), '')} for sport in sports]
+
+    @property
+    def sport_skill_choices(self):
+        return [('', 'Not set'), *ProfileSkillLevel.choices]
 
     def clean_display_username(self):
         display_username = self.cleaned_data['display_username'].strip()
@@ -234,10 +265,25 @@ class ProfileSetupForm(forms.ModelForm):
                 cleaned_data.get('custom_sport', ''),
             ]
             cleaned_data['favorite_sports'] = self.normalize_sports(sports)
+            self.clean_sport_skill_levels(cleaned_data['favorite_sports'])
         # A new upload wins over "Remove photo". False tells Django to clear the field.
         if cleaned_data.get('remove_avatar') and not self.files.get(self.add_prefix('avatar')):
             cleaned_data['avatar'] = False
         return cleaned_data
+
+    def clean_sport_skill_levels(self, sports):
+        """Keep a level only for sports still in the list, under the sport's saved spelling."""
+        valid = set(ProfileSkillLevel.values)
+        submitted = self.submitted_sport_levels()
+        if any(level and level not in valid for level in submitted.values()):
+            self.add_error('favorite_sports', 'Choose a skill level from the list for each sport.')
+            return
+        levels = {}
+        for sport in sports:
+            level = submitted.get(sport.casefold(), '')
+            if level:
+                levels[sport] = level
+        self.instance.sport_skill_levels = levels
 
     def save(self, commit=True):
         profile = super().save(commit)

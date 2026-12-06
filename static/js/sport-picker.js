@@ -7,6 +7,44 @@
 
   if (!sportList || !dropdown || !summary || !customInput || !addButton) return;
 
+  // "Skill level by sport": one row per checked sport, in the list's order.
+  const skills = document.getElementById('profile-sport-skills');
+  const skillList = document.getElementById('profile-sport-skill-list');
+  const skillTemplate = document.getElementById('profile-sport-skill-template');
+  // Levels of unticked sports, so ticking one again brings its level back.
+  const savedLevels = new Map();
+  let newRows = 0;
+
+  const key = (sport) => sport.toLocaleLowerCase();
+
+  const makeRow = (sport) => {
+    const row = skillTemplate.content.firstElementChild.cloneNode(true);
+    newRows += 1;
+    const id = `sport-skill-new-${newRows}`;
+    row.dataset.sport = sport;
+    row.querySelector('input[name="sport_skill_name"]').value = sport;
+    const label = row.querySelector('label');
+    label.textContent = sport;
+    label.htmlFor = id;
+    const select = row.querySelector('select');
+    select.id = id;
+    select.value = savedLevels.get(key(sport)) || '';
+    return row;
+  };
+
+  const syncSkills = () => {
+    if (!skills || !skillList || !skillTemplate) return;
+    const rows = new Map([...skillList.children].map((row) => [key(row.dataset.sport), row]));
+    const checked = [...sportList.querySelectorAll('input[name="favorite_sports"]:checked')]
+      .map((input) => input.value);
+    const ordered = checked.map((sport) => rows.get(key(sport)) || makeRow(sport));
+    rows.forEach((row, sportKey) => {
+      if (!ordered.includes(row)) savedLevels.set(sportKey, row.querySelector('select').value);
+    });
+    skillList.replaceChildren(...ordered);
+    skills.hidden = ordered.length === 0;
+  };
+
   const updateSummary = () => {
     const selectedSports = [...sportList.querySelectorAll('input[name="favorite_sports"]:checked')]
       .map((input) => input.value);
@@ -25,7 +63,10 @@
     }
   });
 
-  sportList.addEventListener('change', updateSummary);
+  sportList.addEventListener('change', () => {
+    updateSummary();
+    syncSkills();
+  });
 
   const addSport = () => {
     const name = customInput.value.trim();
@@ -60,9 +101,11 @@
     customInput.value = '';
     customInput.focus();
     updateSummary();
+    syncSkills();
   };
 
   updateSummary();
+  syncSkills();
   addButton.addEventListener('click', addSport);
   customInput.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {

@@ -96,6 +96,18 @@
             {% include "includes/form_field.html" with field=form.custom_sport %}
             <button class="btn btn--ghost" type="button" id="add-custom-sport">Add sport</button>
           </div>
+          {# One level per selected sport; sport-picker.js adds and removes rows as sports change. #}
+          <div class="field profile-sport-skills" id="profile-sport-skills"{% if not form.sport_skill_rows %} hidden{% endif %}>
+            <span class="field-label" id="profile-sport-skills-label">Skill level by sport</span>
+            <ul class="profile-sport-skill-list" id="profile-sport-skill-list" aria-labelledby="profile-sport-skills-label">
+              {% for row in form.sport_skill_rows %}
+                {% include "accounts/_sport_skill_row.html" with sport=row.sport level=row.level choices=form.sport_skill_choices index=forloop.counter %}
+              {% endfor %}
+            </ul>
+            <template id="profile-sport-skill-template">
+              {% include "accounts/_sport_skill_row.html" with sport="" level="" choices=form.sport_skill_choices index="new" %}
+            </template>
+          </div>
           {% include "includes/form_field.html" with field=form.skill_level %}
         </div>
       </section>
