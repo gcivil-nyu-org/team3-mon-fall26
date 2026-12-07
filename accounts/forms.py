@@ -9,6 +9,7 @@ from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
 from PIL import Image, ImageOps
 
+from config.form_fields import NormalizedTextareaField
 from parks.models import Borough
 
 from .models import Profile, ProfileSkillLevel
@@ -115,7 +116,7 @@ class ProfileSetupForm(forms.ModelForm):
         label='Username',
         help_text='This is the name other members see.',
     )
-    bio = forms.CharField(
+    bio = NormalizedTextareaField(
         max_length=500,
         label='Bio',
         required=False,
