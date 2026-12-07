@@ -97,6 +97,15 @@ def square_avatar(upload):
     return ContentFile(buffer.getvalue(), name='avatar.jpg')
 
 
+class SportChoiceField(forms.MultipleChoiceField):
+    """Favorite sports from the listed choices, matched ignoring case; blank values are dropped."""
+
+    def to_python(self, value):
+        listed = {str(choice).casefold(): choice for choice, _label in self.choices}
+        sports = [str(sport).strip() for sport in super().to_python(value)]
+        return [listed.get(sport.casefold(), sport) for sport in sports if sport]
+
+
 class ProfileSetupForm(forms.ModelForm):
     avatar = forms.ImageField(
         label='Profile photo',
@@ -139,17 +148,11 @@ class ProfileSetupForm(forms.ModelForm):
         required=False,
         widget=forms.TextInput(attrs={'placeholder': 'Doe'}),
     )
-    favorite_sports = forms.MultipleChoiceField(
+    favorite_sports = SportChoiceField(
         choices=[(sport, sport) for sport in COMMON_SPORTS],
         label='Favorite sports',
         required=False,
         widget=forms.CheckboxSelectMultiple,
-    )
-    custom_sport = forms.CharField(
-        max_length=50,
-        label='Add another sport',
-        required=False,
-        widget=forms.TextInput(attrs={'placeholder': 'Type a sport'}),
     )
 
     class Meta:
@@ -184,21 +187,15 @@ class ProfileSetupForm(forms.ModelForm):
             ('', 'Choose your skill level'),
             *ProfileSkillLevel.choices,
         ]
-        submitted_sports = []
-        if self.is_bound:
-            submitted_sports = self.data.getlist(self.add_prefix('favorite_sports'))
-            custom_sport = self.data.get(self.add_prefix('custom_sport'), '').strip()
-            if custom_sport:
-                submitted_sports.append(custom_sport)
+        # The common sports, plus any other sport already saved on the profile so it can be kept or unticked.
         choices = list(COMMON_SPORTS)
         if self.instance and self.instance.pk:
             choices.extend(sport for sport in self.instance.favorite_sports if sport not in choices)
-        choices.extend(sport for sport in submitted_sports if sport not in choices)
         self.fields['favorite_sports'].choices = [(sport, sport) for sport in choices]
         self.sport_skill_rows = self.build_sport_skill_rows()
 
     # Per-sport levels arrive as pairs of lists: SPORT_SKILL_NAME[i] is the sport, SPORT_SKILL_LEVEL[i]
-    # its level. Names are free text (custom sports), so they travel as values, not field names.
+    # its level. Sport names can hold spaces and punctuation, so they travel as values, not field names.
     SPORT_SKILL_NAME = 'sport_skill_name'
     SPORT_SKILL_LEVEL = 'sport_skill_level'
 
@@ -260,11 +257,6 @@ class ProfileSetupForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
         if 'favorite_sports' in cleaned_data:
-            sports = [
-                *cleaned_data['favorite_sports'],
-                cleaned_data.get('custom_sport', ''),
-            ]
-            cleaned_data['favorite_sports'] = self.normalize_sports(sports)
             self.clean_sport_skill_levels(cleaned_data['favorite_sports'])
         # A new upload wins over "Remove photo". False tells Django to clear the field.
         if cleaned_data.get('remove_avatar') and not self.files.get(self.add_prefix('avatar')):

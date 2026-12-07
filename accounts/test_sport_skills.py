@@ -62,11 +62,17 @@ class SetLevelsTests(SportSkillTestCase):
             [('Basketball', 'Competitive'), ('Tennis', 'Beginner / Casual'), ('Running', '')],
         )
 
-    def test_custom_sport_can_have_a_level(self):
-        self.save_profile(['Basketball'], {'Spikeball': 'intermediate'}, custom_sport='Spikeball')
+    def test_previously_saved_custom_sport_can_have_a_level(self):
+        Profile.objects.filter(pk=self.profile.pk).update(favorite_sports=['Basketball', 'Spikeball'])
+        self.save_profile(['Basketball', 'Spikeball'], {'Spikeball': 'intermediate'})
         profile = self.refreshed()
         self.assertEqual(profile.favorite_sports, ['Basketball', 'Spikeball'])
         self.assertEqual(profile.sport_skill_levels, {'Spikeball': 'intermediate'})
+
+    def test_add_another_sport_box_is_gone(self):
+        page = self.client.get(reverse('edit_profile'))
+        self.assertNotContains(page, 'Add another sport')
+        self.assertNotContains(page, 'id="add-custom-sport"')
 
     def test_levels_match_sports_ignoring_case_and_use_the_saved_spelling(self):
         self.save_profile(['Basketball', 'basketball'], {'BASKETBALL': 'intermediate'})
