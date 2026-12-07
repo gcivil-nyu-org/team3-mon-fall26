@@ -1,6 +1,10 @@
 from django import forms
 
+from config.form_fields import NormalizedTextareaField
+
 from .models import Review
+
+REVIEW_MAX_LENGTH = 2000
 
 
 class ReviewForm(forms.ModelForm):
@@ -14,12 +18,16 @@ class ReviewForm(forms.ModelForm):
         error_messages={'invalid_choice': 'Choose a rating from 1 to 5 stars.'},
     )
 
+    body = NormalizedTextareaField(
+        label='Your review',
+        max_length=REVIEW_MAX_LENGTH,
+        help_text='Maximum 2,000 characters.',
+        error_messages={'max_length': 'Review cannot exceed 2000 characters.'},
+        widget=forms.Textarea(
+            attrs={'rows': 4, 'placeholder': 'Share useful details about the courts, lighting or other facilities.'}
+        ),
+    )
+
     class Meta:
         model = Review
         fields = ['rating', 'body']
-        labels = {'body': 'Your review'}
-        widgets = {
-            'body': forms.Textarea(
-                attrs={'rows': 4, 'placeholder': 'Share useful details about the courts, lighting or other facilities.'}
-            ),
-        }

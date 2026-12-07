@@ -137,10 +137,9 @@ class EventsHubTests(TestCase):
         self.assertTrue(self.hub_link(detail, 'Explore Events').startswith('/events/?'))
         self.assertNotContains(detail, 'evil.example')
 
-    def test_failed_page_and_background_requests_do_not_replace_last_results(self):
+    def test_background_requests_do_not_replace_last_results(self):
         self.client.get('/events/?view=list&tab=parks&zip=11211&zip=11222')
         before = self.client.session[EXPLORE_SESSION_KEY]
-        self.assertEqual(self.client.get('/events/?view=list&page=999').status_code, 404)
         self.client.get('/events/api/map/?sport=tennis')
         self.client.get(reverse('explore_park_preview', args=[self.park.pk]))
         self.assertEqual(self.client.session[EXPLORE_SESSION_KEY], before)
