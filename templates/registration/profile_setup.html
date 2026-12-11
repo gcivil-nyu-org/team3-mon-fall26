@@ -76,7 +76,7 @@
           <div class="field profile-sports-picker">
             <label for="profile-sport-summary">Favorite sports</label>
             <details class="profile-sport-dropdown" id="profile-sport-dropdown">
-              <summary id="profile-sport-summary">Choose sports</summary>
+              <summary id="profile-sport-summary"><span class="profile-sport-summary-text" id="profile-sport-summary-text">Choose sports</span></summary>
               <div class="profile-sport-panel">
                 <div class="profile-sport-list" id="profile-sport-list" aria-label="Choose favorite sports">
                   {% for checkbox in form.favorite_sports %}
@@ -92,9 +92,16 @@
               <p class="field-error">{{ error }}</p>
             {% endfor %}
           </div>
-          <div class="profile-sport-add">
-            {% include "includes/form_field.html" with field=form.custom_sport %}
-            <button class="btn btn--ghost" type="button" id="add-custom-sport">Add sport</button>
+          {# The text box and button share a row, so the character count sits under both (#163). #}
+          <div class="field profile-sport-add{% if form.custom_sport.errors %} field--error{% endif %}">
+            <label for="{{ form.custom_sport.id_for_label }}">{{ form.custom_sport.label }}</label>
+            <div class="profile-sport-add-row" data-char-count-anchor>
+              <div class="input-wrap input-wrap--{{ form.custom_sport.widget_type }}">{{ form.custom_sport }}</div>
+              <button class="btn btn--ghost" type="button" id="add-custom-sport">Add sport</button>
+            </div>
+            {% for error in form.custom_sport.errors %}
+              <p class="field-error">{{ error }}</p>
+            {% endfor %}
           </div>
           {% include "includes/form_field.html" with field=form.skill_level %}
         </div>
@@ -116,5 +123,6 @@
 
 {% block scripts %}
 <script src="{% static 'js/sport-picker.js' %}" defer></script>
+<script src="{% static 'js/char-count.js' %}" defer></script>
 <script src="{% static 'js/profile-photo.js' %}" defer></script>
 {% endblock %}

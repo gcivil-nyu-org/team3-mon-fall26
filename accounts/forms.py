@@ -17,6 +17,18 @@ from .models import Profile, ProfileSkillLevel
 AVATAR_MAX_BYTES = 5 * 1024 * 1024
 AVATAR_SIZE = 512
 
+
+def validate_public_username(username):
+    """Usernames end up in /users/<username>/, so they must work as a URL path segment (#172).
+
+    Django's validator allows dots, but browsers collapse "." and ".." in a path, so a username
+    made only of dots would link to the home page or a 404 instead of the profile.
+    """
+    UnicodeUsernameValidator()(username)
+    if username and not username.strip('.'):
+        raise forms.ValidationError("Usernames can't be only dots.")
+
+
 COMMON_SPORTS = (
     'Basketball',
     'Soccer',
@@ -68,7 +80,7 @@ class RegisterForm(UserCreationForm):
     def clean_display_username(self):
         display_username = self.cleaned_data['display_username'].strip()
         self.instance.username = display_username
-        UnicodeUsernameValidator()(display_username)
+        validate_public_username(display_username)
         if (
             Profile.objects.filter(display_username__iexact=display_username).exists()
             or get_user_model().objects.filter(username__iexact=display_username).exists()
@@ -175,6 +187,9 @@ class ProfileSetupForm(forms.ModelForm):
         for field in self.fields.values():
             if not isinstance(field.widget, forms.CheckboxSelectMultiple):
                 field.widget.attrs['autocomplete'] = 'off'
+        # char-count.js shows "0 / 500" under these, using each field's maxlength (#163).
+        for name in ('display_username', 'first_name', 'last_name', 'bio', 'custom_sport'):
+            self.fields[name].widget.attrs['data-char-count'] = ''
         self.fields['home_borough'].required = False
         self.fields['home_borough'].choices = [('', 'Choose your borough'), *Borough.choices]
         self.fields['skill_level'].required = False
@@ -196,7 +211,7 @@ class ProfileSetupForm(forms.ModelForm):
 
     def clean_display_username(self):
         display_username = self.cleaned_data['display_username'].strip()
-        UnicodeUsernameValidator()(display_username)
+        validate_public_username(display_username)
         if display_username:
             profile_taken = (
                 Profile.objects.filter(display_username__iexact=display_username).exclude(pk=self.instance.pk).exists()

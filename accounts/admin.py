@@ -1,7 +1,9 @@
 from django.contrib import admin, messages
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
+from django import forms
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.contrib.auth.forms import AdminUserCreationForm, UserChangeForm
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -16,12 +18,36 @@ from parks.models import Review
 from reports.models import Report
 
 from .audit import log_admin_action
+from .forms import validate_public_username
 from .suspension import end_sessions
 
 User = get_user_model()
 
 # Fields that decide what an account may do. Only superusers manage them (US-7.1 / #44).
 ROLE_FIELDS = ('is_staff', 'is_superuser', 'groups', 'user_permissions')
+
+
+class AccountCreationForm(AdminUserCreationForm):
+    def clean_username(self):
+        # Same rule as sign-up, so the admin can't make a username that breaks /users/<username>/ (#172).
+        username = super().clean_username()
+        validate_public_username(username)
+        return username
+
+
+class AccountChangeForm(UserChangeForm):
+    def clean_username(self):
+        username = self.cleaned_data.get('username', '')
+        validate_public_username(username)
+        return username
+
+    def clean_email(self):
+        # The database allows one account per email, ignoring case (#160). Say so on the form
+        # instead of failing on save.
+        email = self.cleaned_data.get('email', '')
+        if email and User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Another account already uses this email.')
+        return email
 
 
 class UserAdmin(BaseUserAdmin):
@@ -39,6 +65,8 @@ class UserAdmin(BaseUserAdmin):
     RSVPs to them.
     """
 
+    form = AccountChangeForm
+    add_form = AccountCreationForm
     list_display = ('username', 'email', 'date_joined', 'last_login', 'is_active', 'is_staff')
     readonly_fields = ('activity',)
     actions = ('suspend_accounts', 'restore_accounts')
