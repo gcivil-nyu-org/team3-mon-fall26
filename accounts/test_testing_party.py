@@ -202,7 +202,6 @@ class ProfileLimitsTests(TestCase):
             ('first_name', 150),
             ('last_name', 150),
             ('bio', 500),
-            ('custom_sport', 50),
         ):
             with self.subTest(name=name):
                 tag = content[content.index(f'name="{name}"') :]

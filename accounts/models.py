@@ -26,7 +26,10 @@ class Profile(models.Model):
     bio = models.TextField(max_length=500, blank=True)
     home_borough = models.CharField(max_length=1, choices=Borough.choices, blank=True)
     favorite_sports = models.JSONField(default=list, blank=True)
+    # Overall level, used when a sport has no level of its own.
     skill_level = models.CharField(max_length=16, choices=ProfileSkillLevel.choices, blank=True)
+    # {sport name as in favorite_sports: ProfileSkillLevel value}, for the sports that have one.
+    sport_skill_levels = models.JSONField(default=dict, blank=True)
 
     class Meta:
         constraints = [
@@ -39,3 +42,17 @@ class Profile(models.Model):
 
     def __str__(self):
         return f'{self.user.username} profile'
+
+    def sport_skills(self):
+        """(sport, level label or '') for each favorite sport, in the member's order."""
+        labels = dict(ProfileSkillLevel.choices)
+        levels = self.sport_skill_levels or {}
+        return [(sport, labels.get(levels.get(sport), '')) for sport in self.favorite_sports]
+
+    def skill_label_for(self, sport):
+        """The level for one sport (matched ignoring case), else the overall level, else ''."""
+        wanted = (sport or '').casefold()
+        for name, label in self.sport_skills():
+            if label and name.casefold() == wanted:
+                return label
+        return self.get_skill_level_display() if self.skill_level else ''

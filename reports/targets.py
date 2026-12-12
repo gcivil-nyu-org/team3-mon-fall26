@@ -36,9 +36,10 @@ def target_snapshot(target):
             [
                 f'Display name: {profile.display_username}',
                 f'Home borough: {profile.get_home_borough_display()}',
-                f'Skill level: {profile.get_skill_level_display()}',
+                f'Overall skill level: {profile.get_skill_level_display()}',
                 f'Bio: {profile.bio}',
-                f'Favorite sports: {", ".join(profile.favorite_sports)}',
+                'Favorite sports: '
+                + ', '.join(f'{sport} ({level})' if level else sport for sport, level in profile.sport_skills()),
             ]
         )
     return '\n'.join(lines)
