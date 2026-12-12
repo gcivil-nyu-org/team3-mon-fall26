@@ -38,7 +38,7 @@
         </dd>
       </div>
       <div>
-        <dt>Skill level</dt>
+        <dt>Overall skill level</dt>
         <dd>
           {% if profile.skill_level %}
             {{ profile.get_skill_level_display }}
@@ -67,8 +67,8 @@
     </div>
     {% if profile.favorite_sports %}
       <ul class="profile-tags">
-        {% for sport in profile.favorite_sports %}
-          <li class="event-badge">{{ sport }}</li>
+        {% for sport, level in profile.sport_skills %}
+          <li class="event-badge">{{ sport }}{% if level %} <span class="profile-tag-level">· {{ level }}</span>{% endif %}</li>
         {% endfor %}
       </ul>
     {% else %}

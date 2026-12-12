@@ -1,0 +1,9 @@
+<li class="profile-sport-skill" data-sport="{{ sport }}">
+  <input type="hidden" name="sport_skill_name" value="{{ sport }}">
+  <label class="profile-sport-skill-name" for="sport-skill-{{ index }}">{{ sport }}</label>
+  <div class="input-wrap input-wrap--select">
+    <select name="sport_skill_level" id="sport-skill-{{ index }}" autocomplete="off">
+      {% for value, label in choices %}<option value="{{ value }}"{% if value == level %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+</li>
