@@ -660,6 +660,8 @@ a:focus-visible {
 
 .profile-sport-dropdown {
   position: relative;
+  /* Lets the one-line summary shrink to the column instead of setting its width (#163). */
+  min-width: 0;
 }
 
 .profile-sport-dropdown > summary {
@@ -677,6 +679,12 @@ a:focus-visible {
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
   cursor: pointer;
   list-style: none;
+}
+
+/* The selected sports stay on one line and end in "…" instead of widening the form (#163). */
+.profile-sport-summary-text {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -989,6 +997,16 @@ a:focus-visible {
   margin: 0;
 }
 
+/* "12 / 500" under text fields that have a limit (char-count.js, #163). */
+.field-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.field-count--full {
+  color: var(--danger);
+}
+
 /* Event creation & detail cards */
 
 .event-card {
@@ -1085,6 +1103,9 @@ a:focus-visible {
   color: var(--green-900);
   background: var(--green-50);
   border-radius: 999px;
+  /* A long custom sport name wraps inside its pill (#163). */
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .event-meta {
@@ -1922,6 +1943,8 @@ a:focus-visible {
 .profile-bio {
   margin: 0;
   color: var(--ink-2);
+  /* Long links or words with no spaces wrap instead of widening the page (#162). */
+  overflow-wrap: anywhere;
 }
 
 .profile-tags {
@@ -2019,6 +2042,8 @@ a:focus-visible {
 
 .profile-settings-fields {
   display: grid;
+  /* minmax(0, ...) keeps long content from widening the column past the section (#163). */
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   min-width: 0;
 }
@@ -2081,4 +2106,28 @@ a:focus-visible {
 .profile-fieldset:disabled .profile-photo-remove,
 .profile-fieldset:disabled .field-help {
   display: none;
+}
+
+/* Keep user-entered event text inside detail columns and reusable park/event cards. */
+.event-card-title,
+.event-meta-item,
+.event-description,
+.discover-name,
+.discover-meta > *,
+.event-badges > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.event-badges > * {
+  max-width: 100%;
+}
+
+.discover-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.discover-meta {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

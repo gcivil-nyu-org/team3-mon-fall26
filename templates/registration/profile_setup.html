@@ -76,7 +76,7 @@
           <div class="field profile-sports-picker">
             <label for="profile-sport-summary">Favorite sports</label>
             <details class="profile-sport-dropdown" id="profile-sport-dropdown">
-              <summary id="profile-sport-summary">Choose sports</summary>
+              <summary id="profile-sport-summary"><span class="profile-sport-summary-text" id="profile-sport-summary-text">Choose sports</span></summary>
               <div class="profile-sport-panel">
                 <div class="profile-sport-list" id="profile-sport-list" aria-label="Choose favorite sports">
                   {% for checkbox in form.favorite_sports %}
@@ -124,5 +124,6 @@
 
 {% block scripts %}
 <script src="{% static 'js/sport-picker.js' %}" defer></script>
+<script src="{% static 'js/char-count.js' %}" defer></script>
 <script src="{% static 'js/profile-photo.js' %}" defer></script>
 {% endblock %}

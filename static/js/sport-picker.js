@@ -2,8 +2,9 @@
   const sportList = document.getElementById('profile-sport-list');
   const dropdown = document.getElementById('profile-sport-dropdown');
   const summary = document.getElementById('profile-sport-summary');
+  const summaryText = document.getElementById('profile-sport-summary-text');
 
-  if (!sportList || !dropdown || !summary) return;
+  if (!sportList || !dropdown || !summary || !summaryText) return;
 
   // "Skill level by sport": one row per checked sport, in the list's order.
   const skills = document.getElementById('profile-sport-skills');
@@ -46,7 +47,8 @@
   const updateSummary = () => {
     const selectedSports = [...sportList.querySelectorAll('input[name="favorite_sports"]:checked')]
       .map((input) => input.value);
-    summary.textContent = selectedSports.length ? selectedSports.join(', ') : 'Choose sports';
+    // The text sits in its own span so the dropdown arrow stays put and long lists end in "…".
+    summaryText.textContent = selectedSports.length ? selectedSports.join(', ') : 'Choose sports';
     summary.title = selectedSports.join(', ');
   };
 
