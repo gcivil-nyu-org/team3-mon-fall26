@@ -35,7 +35,7 @@ jobs:
           python manage.py test
           python -m unittest discover -s infra -p 'test_*.py'
       - name: Test map, filter, and event discussion interactions (Node built-in runner, no npm dependencies)
-        run: node --test events/js/explore.test.cjs events/js/lookahead-select.test.cjs events/js/event-discussion.test.cjs
+        run: node --test events/js/explore.test.cjs events/js/lookahead-select.test.cjs events/js/event-discussion.test.cjs accounts/js/profile.test.cjs
       - name: Check deployment hook syntax
         run: |
           find .platform/hooks .platform/confighooks -name '*.sh' -exec bash -n {} \;

@@ -113,7 +113,8 @@ class RegisterTests(TestCase):
         self.assertNotContains(response, 'Search sports')
         self.assertContains(response, '<details class="profile-sport-dropdown"', html=False)
         self.assertContains(response, 'name="favorite_sports"')
-        self.assertContains(response, 'Add sport')
+        self.assertNotContains(response, 'Add another sport')
+        self.assertNotContains(response, 'name="custom_sport"')
         self.assertNotContains(response, 'Already have an account?')
         self.assertNotContains(response, 'Separate multiple sports with commas.')
 
@@ -267,21 +268,28 @@ class RegisterTests(TestCase):
             profile.save()
 
     def test_saved_custom_sports_remain_available_on_profile_edit_page(self):
+        # Sports saved before "Add another sport" was removed can still be kept or unticked.
         self.post_register()
-        self.post_profile(favorite_sports=['Basketball', 'Running', 'Rock climbing'])
+        Profile.objects.filter(user__email='parkfan@nyu.edu').update(favorite_sports=['Basketball', 'Rock climbing'])
 
         response = self.client.get(reverse('register_profile'))
-
         self.assertIn('Rock climbing', response.context['form']['favorite_sports'].value())
 
-    def test_profile_favorite_sports_accepts_custom_sports_without_commas(self):
-        self.post_register()
-        self.post_profile(
-            favorite_sports=['Basketball'],
-            custom_sport='Rock climbing',
-        )
+        self.post_profile(favorite_sports=['Basketball', 'Rock climbing'])
         profile = Profile.objects.get(user__email='parkfan@nyu.edu')
         self.assertEqual(profile.favorite_sports, ['Basketball', 'Rock climbing'])
+
+        self.post_profile(favorite_sports=['Basketball'])
+        profile.refresh_from_db()
+        self.assertEqual(profile.favorite_sports, ['Basketball'])
+
+    def test_profile_favorite_sports_only_accepts_listed_sports(self):
+        self.post_register()
+        response = self.post_profile(favorite_sports=['Basketball', 'Rock climbing'], custom_sport='Spikeball')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('favorite_sports', response.context['form'].errors)
+        profile = Profile.objects.get(user__email='parkfan@nyu.edu')
+        self.assertEqual(profile.favorite_sports, [])
 
     def test_profile_setup_can_be_skipped_without_losing_account(self):
         response = self.post_register()
